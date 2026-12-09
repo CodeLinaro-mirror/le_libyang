@@ -42,6 +42,13 @@
 #include <time.h>
 #include <unistd.h>
 
+/* weak definitions, a static build links several libraries with the same compat functions (not supported by MSVC) */
+#if defined (COMPAT_DEFINE) && (defined (__GNUC__) || defined (__llvm__))
+# define COMPAT_DECL __attribute__((weak))
+#else
+# define COMPAT_DECL
+#endif
+
 #ifndef __WORDSIZE
 #  if defined __x86_64__ && !defined __ILP32__
 #   define __WORDSIZE 64
@@ -158,27 +165,27 @@
 #endif
 
 #ifndef HAVE_VDPRINTF
-int vdprintf(int fd, const char *format, va_list ap);
+COMPAT_DECL int vdprintf(int fd, const char *format, va_list ap);
 #endif
 
 #ifndef HAVE_ASPRINTF
-int asprintf(char **strp, const char *fmt, ...);
+COMPAT_DECL int asprintf(char **strp, const char *fmt, ...);
 #endif
 
 #ifndef HAVE_VASPRINTF
-int vasprintf(char **strp, const char *fmt, va_list ap);
+COMPAT_DECL int vasprintf(char **strp, const char *fmt, va_list ap);
 #endif
 
 #ifndef HAVE_GETLINE
-ssize_t getline(char **lineptr, size_t *n, FILE *stream);
+COMPAT_DECL ssize_t getline(char **lineptr, size_t *n, FILE *stream);
 #endif
 
 #ifndef HAVE_STRNDUP
-char *strndup(const char *s, size_t n);
+COMPAT_DECL char *strndup(const char *s, size_t n);
 #endif
 
 #ifndef HAVE_STRNSTR
-char *strnstr(const char *s, const char *find, size_t slen);
+COMPAT_DECL char *strnstr(const char *s, const char *find, size_t slen);
 #endif
 
 #ifndef HAVE_STRDUPA
@@ -193,27 +200,27 @@ char *strnstr(const char *s, const char *find, size_t slen);
 #endif
 
 #ifndef HAVE_STRCHRNUL
-char *strchrnul(const char *s, int c);
+COMPAT_DECL char *strchrnul(const char *s, int c);
 #endif
 
 #ifndef HAVE_GET_CURRENT_DIR_NAME
-char *get_current_dir_name(void);
+COMPAT_DECL char *get_current_dir_name(void);
 #endif
 
 #ifndef HAVE_PTHREAD_MUTEX_TIMEDLOCK
-int pthread_mutex_timedlock(pthread_mutex_t *mutex, const struct timespec *abstime);
+COMPAT_DECL int pthread_mutex_timedlock(pthread_mutex_t *mutex, const struct timespec *abstime);
 #endif
 
 #ifndef HAVE_REALPATH
-char *realpath(const char *path, char *resolved_path);
+COMPAT_DECL char *realpath(const char *path, char *resolved_path);
 #endif
 
 #ifndef HAVE_LOCALTIME_R
-struct tm *localtime_r(const time_t *timep, struct tm *result);
+COMPAT_DECL struct tm *localtime_r(const time_t *timep, struct tm *result);
 #endif
 
 #ifndef HAVE_GMTIME_R
-struct tm *gmtime_r(const time_t *timep, struct tm *result);
+COMPAT_DECL struct tm *gmtime_r(const time_t *timep, struct tm *result);
 #endif
 
 #ifndef HAVE_TIMEGM
@@ -222,12 +229,12 @@ struct tm *gmtime_r(const time_t *timep, struct tm *result);
 #  define HAVE_TIMEGM
 
 # else
-time_t timegm(struct tm *tm);
+COMPAT_DECL time_t timegm(struct tm *tm);
 # endif
 #endif
 
 #ifndef HAVE_STRPTIME
-char *strptime(const char *s, const char *format, struct tm *tm);
+COMPAT_DECL char *strptime(const char *s, const char *format, struct tm *tm);
 #endif
 
 #ifdef _WIN32
@@ -235,7 +242,7 @@ char *strptime(const char *s, const char *format, struct tm *tm);
 #endif
 
 #ifndef HAVE_SETENV
-int setenv(const char *name, const char *value, int overwrite);
+COMPAT_DECL int setenv(const char *name, const char *value, int overwrite);
 #endif
 
 #endif /* _COMPAT_H_ */
